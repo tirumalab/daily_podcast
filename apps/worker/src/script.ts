@@ -1,7 +1,7 @@
 import type { DispatchDatabase } from '@daily-dispatch/db';
 import type { JsonModel } from './selection.ts';
 
-export const scriptPromptVersion = 'script-v1';
+export const scriptPromptVersion = 'script-v2';
 export const scriptJsonSchema = {
   type: 'object', additionalProperties: false, required: ['segments'], properties: {
     segments: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['clusterId', 'blocks'], properties: {
@@ -21,9 +21,11 @@ interface Evidence { id: string; title: string; publisher: string; content: stri
 interface ClusterEvidence { clusterId: string; title: string; whyItMatters: string; evidence: Evidence[] }
 
 export function buildScriptPrompt(episode: unknown) {
-  return `Write an original spoken technology briefing for an experienced AI product manager. Aim for 1,900–2,400 words, but prefer a shorter evidence-safe script over filler.
+  return `Write an original spoken technology briefing for a technically fluent product leader. Aim for 1,900–2,400 words, but prefer a shorter evidence-safe script over filler.
 
-Style: open with an intriguing tension, develop one coherent factual story, be inquisitive and candid, and end with specific signals to watch. Assume fluency in AI products and strategy. Do not imitate or name any living creator.
+Story shape: choose one central question or tension that connects the selected developments. Cold-open on a concrete consequence, contradiction, or scene; delay the explanation just long enough to create curiosity. Build through cause and effect, reveal the counterintuitive insight, explain the stakes, test the strongest caveat, and close on specific signals that could prove the interpretation right or wrong. Treat secondary stories as evidence in that arc, not as a list of article summaries.
+
+Voice: engaging, inquisitive, candid, precise, and conversational. Vary sentence length and use restrained analogies only when they clarify the mechanism. Trust the listener to understand AI products and strategy without announcing their job or expertise. Never say “for an AI PM,” “as a PM,” “for product leaders,” “why you should care,” or other audience labels. Do not imitate or name any living creator. Avoid hype, throat-clearing, generic relevance claims, repeated section formulas, and empty transitions.
 
 Evidence rules: use only supplied evidence. Attribute company claims. Separate fact from interpretation. Never invent quotes, numbers, events, or sources. Return every supplied cluster once and in order. Split narration into fact, interpretation, and transition blocks. Fact and interpretation blocks must cite sourceItemIds from that cluster. Transitions cite nothing and introduce no new facts. Do not speak citation markers, headings, stage directions, or host identity.
 
