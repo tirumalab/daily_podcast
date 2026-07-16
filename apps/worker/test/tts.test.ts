@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GeminiSpeech, pcmToWav } from '../src/tts.ts';
+import { chunkScript, GeminiSpeech, pcmToWav } from '../src/tts.ts';
 
 test('speech generation requests audio and returns decoded PCM', async () => {
   let body: Record<string, any> | undefined;
@@ -14,4 +14,10 @@ test('speech generation requests audio and returns decoded PCM', async () => {
   const wav = pcmToWav(audio.pcm);
   assert.equal(wav.subarray(0, 4).toString(), 'RIFF');
   assert.equal(wav.readUInt32LE(40), 5);
+});
+
+test('long scripts split at paragraph boundaries', () => {
+  const chunks = chunkScript(`${'First sentence. '.repeat(80)}\n\n${'Second paragraph. '.repeat(80)}`, 500);
+  assert.ok(chunks.length > 2);
+  assert.ok(chunks.every(chunk => chunk.length <= 500));
 });

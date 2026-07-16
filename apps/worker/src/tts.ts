@@ -34,3 +34,19 @@ export function pcmToWav(pcm: Buffer, sampleRate = 24_000) {
   header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([header, pcm]);
 }
+
+export function chunkScript(script: string, maxCharacters = 1800) {
+  const chunks: string[] = [];
+  for (const paragraph of script.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean)) {
+    if (chunks.length && chunks.at(-1)!.length + paragraph.length + 2 <= maxCharacters) chunks[chunks.length - 1] += `\n\n${paragraph}`;
+    else if (paragraph.length <= maxCharacters) chunks.push(paragraph);
+    else {
+      const sentences = paragraph.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [paragraph];
+      for (const sentence of sentences) {
+        if (chunks.length && chunks.at(-1)!.length + sentence.length <= maxCharacters) chunks[chunks.length - 1] += sentence;
+        else chunks.push(sentence.trim());
+      }
+    }
+  }
+  return chunks;
+}
