@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
+
+:root { font-family: 'DM Sans', sans-serif; color: #181a18; background: #f2efe7; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #f2efe7; }
+button { font: inherit; color: inherit; }
+main { max-width: 760px; margin: 0 auto; min-height: 100vh; padding: 0 22px; }
+.masthead { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #272a2630; }
+.brand { display: flex; align-items: center; gap: 9px; text-transform: uppercase; letter-spacing: .13em; font-size: 12px; font-weight: 600; }
+.archive { display: flex; gap: 7px; align-items: center; background: none; border: 0; font-size: 13px; cursor: pointer; }
+.edition { padding: 30px 0 32px; border-bottom: 1px solid #272a2650; }
+.edition-line, .section-title { display: flex; justify-content: space-between; gap: 12px; color: #64675f; text-transform: uppercase; letter-spacing: .11em; font-size: 10px; }
+.kicker { margin: 52px 0 14px; color: #c5452d; text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 600; }
+h1 { font-family: 'Newsreader', serif; font-weight: 500; font-size: clamp(48px, 9vw, 75px); line-height: .93; letter-spacing: -.04em; margin: 0; max-width: 700px; }
+.editor-note { font-family: 'Newsreader', serif; font-size: 20px; line-height: 1.45; color: #4c5049; max-width: 600px; margin: 26px 0; }
+.actions { display: flex; gap: 10px; margin-top: 28px; }
+.actions button { min-height: 52px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 2px; cursor: pointer; }
+.actions svg { width: 19px; }
+.play { background: #1d201d; color: #f5f2e9; border: 1px solid #1d201d; flex: 1; }
+.download { background: transparent; border: 1px solid #1d201d; }
+.duration { margin-top: 15px; display: flex; align-items: center; gap: 7px; color: #666961; font-size: 12px; }
+.duration span { width: 3px; height: 3px; border-radius: 50%; background: #777; }
+.rundown { padding: 27px 0 48px; }
+.section-title { margin-bottom: 10px; }
+.story { width: 100%; display: grid; grid-template-columns: 38px 1fr auto; gap: 13px; text-align: left; padding: 25px 4px; background: none; border: 0; border-bottom: 1px solid #272a2630; cursor: pointer; }
+.story:hover { background: #e9e5da; }
+.story-number { font-family: 'Newsreader', serif; color: #c5452d; font-size: 15px; }
+.story-copy { display: flex; flex-direction: column; gap: 7px; }
+.story-copy strong { font-family: 'Newsreader', serif; font-size: 25px; line-height: 1.05; font-weight: 500; }
+.story-copy > span:last-child { color: #666961; font-size: 13px; line-height: 1.5; max-width: 540px; }
+.eyebrow { color: #777a72; text-transform: uppercase; letter-spacing: .12em; font-size: 9px; }
+.story-arrow { align-self: center; }
+footer { display: flex; justify-content: space-between; gap: 10px; padding: 24px 0 40px; border-top: 2px solid #1d201d; color: #6b6e66; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.commute-player { position: fixed; inset: 0; z-index: 10; background: #171a17; color: #f2efe7; padding: max(28px, env(safe-area-inset-top)) 28px 32px; display: flex; flex-direction: column; }
+.close { align-self: flex-end; border: 0; background: transparent; cursor: pointer; padding: 8px; }
+.commute-player .signal { color: #e65e42; text-transform: uppercase; letter-spacing: .16em; font-size: 10px; display: flex; align-items: center; gap: 8px; margin-top: 8vh; }
+.signal span { width: 7px; height: 7px; border-radius: 50%; background: #e65e42; box-shadow: 0 0 0 5px #e65e4225; }
+.chapter-index { margin-top: auto; color: #8f938a; font-size: 12px; }
+.commute-player h2 { font-family: 'Newsreader', serif; font-size: clamp(42px, 10vw, 65px); line-height: .98; font-weight: 500; margin: 14px 0; max-width: 700px; }
+.commute-player > p { color: #aaaDA4; line-height: 1.5; max-width: 600px; }
+.progress { height: 3px; background: #ffffff24; margin-top: 35px; }
+.progress div { height: 100%; background: #e65e42; }
+.times, .player-meta { display: flex; justify-content: space-between; align-items: center; color: #a6aaa1; font-size: 11px; margin-top: 9px; }
+.transport { display: flex; justify-content: center; align-items: center; gap: 28px; margin: 32px 0; }
+.transport button { border: 1px solid #ffffff30; background: transparent; color: white; border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; }
+.transport .main-play { width: 82px; height: 82px; background: #f2efe7; color: #171a17; }
+.player-meta button { background: none; border: 0; color: inherit; }
+.player-meta span { display: flex; gap: 7px; align-items: center; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 9; background: #171a1780; display: flex; align-items: end; }
+.story-sheet { background: #f2efe7; width: 100%; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 25px 25px 40px; }
+.story-sheet h2 { font-family: 'Newsreader', serif; font-size: 36px; line-height: 1; margin: 16px 0 30px; }
+.story-sheet h3 { margin: 23px 0 7px; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; color: #c5452d; }
+.story-sheet p { line-height: 1.55; color: #4d514a; }
+.source-note { background: #e6e2d8; padding: 15px; margin-top: 26px; font-size: 12px; color: #666961; }
+@media (max-width: 520px) { main { padding: 0 17px; } .edition-line span:nth-child(2) { display: none; } .kicker { margin-top: 38px; } h1 { font-size: 49px; } .actions { flex-direction: column; } .actions .download { flex: 1; } .story-copy strong { font-size: 23px; } footer { flex-direction: column; } }
+@media (prefers-color-scheme: dark) { body, :root { background: #151815; color: #efecE3; } .play { background: #efecE3; color: #171a17; border-color: #efecE3; } .download { color: #efecE3; border-color: #efecE3; } .story:hover, .source-note { background: #20241f; } .story-sheet { background: #1c201c; } .editor-note, .story-copy > span:last-child, .story-sheet p { color: #aeb1a9; } }
