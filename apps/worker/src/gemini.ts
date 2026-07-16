@@ -41,7 +41,10 @@ export class GeminiJsonModel implements JsonModel {
         generationConfig: { responseMimeType: 'application/json', responseJsonSchema },
       }),
     });
-    if (!response.ok) throw new Error(`Gemini request failed with ${response.status}`);
+    if (!response.ok) {
+      const detail = (await response.text()).replace(/\s+/g, ' ').slice(0, 500);
+      throw new Error(`Gemini request failed with ${response.status}: ${detail}`);
+    }
     const body = await response.json() as GeminiResponse;
     this.onUsage(body.usageMetadata);
     const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
