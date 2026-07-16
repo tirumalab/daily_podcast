@@ -1,0 +1,6 @@
+[
+  { "id": "google", "name": "Google Blog", "domain": "blog.google", "feedUrl": "https://blog.google/rss/", "sourceType": "primary" },
+  { "id": "microsoft", "name": "Microsoft Blog", "domain": "blogs.microsoft.com", "feedUrl": "https://blogs.microsoft.com/feed/", "sourceType": "primary" },
+  { "id": "techcrunch", "name": "TechCrunch", "domain": "techcrunch.com", "feedUrl": "https://techcrunch.com/feed/", "sourceType": "reporting" },
+  { "id": "nvidia", "name": "NVIDIA Blog", "domain": "blogs.nvidia.com", "feedUrl": "https://blogs.nvidia.com/feed/", "sourceType": "primary" }
+]
