@@ -2,6 +2,9 @@ name: Evaluate story ranking
 
 on:
   workflow_dispatch:
+  push:
+    branches: [agent/initial-vertical-slice]
+    paths: [.github/workflows/evaluate-ranking.yml]
 
 permissions:
   contents: read
@@ -39,6 +42,16 @@ jobs:
         run: |
           set -o pipefail
           npm run write-script --workspace @daily-dispatch/worker | tee script-evaluation.json
+      - name: Render downloadable audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-2.5-flash-preview-tts
+          GEMINI_TTS_VOICE: Charon
+          DATABASE_PATH: /tmp/dispatch.db
+          AUDIO_OUTPUT: /tmp/episode.wav
+        run: |
+          npm run render-audio --workspace @daily-dispatch/worker
+          ffmpeg -y -i /tmp/episode.wav -codec:a libmp3lame -b:a 96k /tmp/episode.mp3
       - uses: actions/upload-artifact@v4
         with:
           name: ranking-evaluation
@@ -46,4 +59,6 @@ jobs:
             evaluation.json
             script-evaluation.json
             /tmp/dispatch.db
+            /tmp/episode.wav
+            /tmp/episode.mp3
           retention-days: 7
