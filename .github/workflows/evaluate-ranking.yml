@@ -2,9 +2,6 @@ name: Evaluate story ranking
 
 on:
   workflow_dispatch:
-  push:
-    branches: [agent/initial-vertical-slice]
-    paths: [.github/workflows/evaluate-ranking.yml, apps/worker/src/script.ts, apps/worker/src/write-script.ts]
 
 permissions:
   contents: read
