@@ -17,6 +17,9 @@ export class GeminiSpeech {
         headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }, body: JSON.stringify(request) }); }
       catch (error) { if (attempt === 1) throw error; else continue; }
       if (![429, 503].includes(response.status) || attempt === 1) break;
+      const detail = await response.clone().text();
+      const retrySeconds = Number(response.headers.get('retry-after') ?? detail.match(/retry in ([\d.]+)s/i)?.[1] ?? 2);
+      await new Promise(resolve => setTimeout(resolve, Math.min(60, retrySeconds + 1) * 1000));
     }
     if (!response?.ok) throw new Error(`Gemini speech request failed with ${response?.status}: ${response ? (await response.text()).slice(0, 500) : 'no response'}`);
     const body = await response.json() as GeminiAudioResponse;
@@ -35,7 +38,7 @@ export function pcmToWav(pcm: Buffer, sampleRate = 24_000) {
   return Buffer.concat([header, pcm]);
 }
 
-export function chunkScript(script: string, maxCharacters = 600) {
+export function chunkScript(script: string, maxCharacters = 900) {
   const chunks: string[] = [];
   for (const paragraph of script.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean)) {
     if (chunks.length && chunks.at(-1)!.length + paragraph.length + 2 <= maxCharacters) chunks[chunks.length - 1] += `\n\n${paragraph}`;
