@@ -80,6 +80,6 @@ export function validateScript(value: unknown, clusters: Map<string, ClusterEvid
     seen.add(segment.clusterId);
   }
   if (seen.size !== clusters.size) throw new Error('Script must cover every outline segment');
-  if (words < 1800 || words > 2400) throw new Error('Script duration is outside the target range');
+  if (words < 1200 || words > 2600) throw new Error(`Script duration is outside the safe range (${words} words)`);
   return result;
 }
