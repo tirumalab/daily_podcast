@@ -7,6 +7,7 @@
     "seed": "node --import tsx src/seed.ts",
     "ingest": "node --import tsx src/ingest.ts",
     "rank": "node --import tsx src/rank.ts",
+    "write-script": "node --import tsx src/write-script.ts",
     "evaluate": "node --import tsx src/evaluate.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts"

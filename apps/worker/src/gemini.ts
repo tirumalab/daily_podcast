@@ -1,6 +1,6 @@
 import type { JsonModel } from './selection.ts';
 
-const responseJsonSchema = {
+export const selectionJsonSchema = {
   type: 'object', additionalProperties: false, required: ['connectiveIdea', 'decisions'],
   properties: {
     connectiveIdea: { type: 'string' },
@@ -30,12 +30,13 @@ export class GeminiJsonModel implements JsonModel {
     private readonly model = 'gemini-3-flash-preview',
     private readonly fetcher: typeof fetch = fetch,
     private readonly onUsage: (usage: GeminiResponse['usageMetadata']) => void = () => {},
+    private readonly responseSchema: object = selectionJsonSchema,
   ) {}
 
   async generate(prompt: string) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
     const requestBody = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema } });
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: this.responseSchema } });
     let response: Response | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {

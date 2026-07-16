@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -13,8 +13,18 @@ export function openDatabase(path = ':memory:') {
 
 export function migrate(db: DispatchDatabase) {
   const here = dirname(fileURLToPath(import.meta.url));
-  const sql = readFileSync(resolve(here, '../migrations/0001_core.sql'), 'utf8');
-  db.exec(sql);
+  const directory = resolve(here, '../migrations');
+  db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
+  const applied = db.prepare('SELECT name FROM schema_migrations').all().map(row => String(row.name));
+  for (const name of readdirSync(directory).filter(name => name.endsWith('.sql')).sort()) {
+    if (applied.includes(name)) continue;
+    db.exec('BEGIN');
+    try {
+      db.exec(readFileSync(resolve(directory, name), 'utf8'));
+      db.prepare('INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)').run(name, new Date().toISOString());
+      db.exec('COMMIT');
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  }
 }
 
 export interface JobInput {
