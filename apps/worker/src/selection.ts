@@ -63,5 +63,6 @@ export function validateSelection(value: unknown, candidateIds: Set<string>): Se
     seen.add(item.id);
   }
   if (leads > 1) throw new Error('Selection may contain at most one lead');
+  if (seen.size !== candidateIds.size) throw new Error('Selection must decide every candidate');
   return result as SelectionResult;
 }

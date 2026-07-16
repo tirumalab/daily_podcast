@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [agent/initial-vertical-slice]
+    paths:
+      - .github/workflows/evaluate-ranking.yml
+      - apps/worker/src/evaluate.ts
+      - apps/worker/src/gemini.ts
+      - apps/worker/src/selection.ts
 
 permissions:
   contents: read
