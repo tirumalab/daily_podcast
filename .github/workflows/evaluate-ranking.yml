@@ -9,6 +9,10 @@ on:
       - apps/worker/src/evaluate.ts
       - apps/worker/src/gemini.ts
       - apps/worker/src/selection.ts
+      - apps/worker/src/editorial.ts
+      - apps/worker/src/rank.ts
+      - apps/worker/src/rss.ts
+      - apps/worker/fixtures/sources.json
 
 permissions:
   contents: read
@@ -26,13 +30,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Run one live ranking evaluation
+      - name: Ingest current approved feeds
+        env:
+          DATABASE_PATH: /tmp/dispatch.db
+        run: npm run ingest --workspace @daily-dispatch/worker
+      - name: Build one live episode outline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3-flash-preview
+          DATABASE_PATH: /tmp/dispatch.db
         run: |
           set -o pipefail
-          npm run evaluate --workspace @daily-dispatch/worker | tee evaluation.json
+          npm run rank --workspace @daily-dispatch/worker | tee evaluation.json
       - uses: actions/upload-artifact@v4
         with:
           name: ranking-evaluation

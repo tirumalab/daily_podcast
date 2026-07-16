@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { migrate, openDatabase } from '@daily-dispatch/db';
-import { rankEligibleStories } from './editorial.ts';
+import { assembleEpisodeOutline, rankEligibleStories } from './editorial.ts';
 import { GeminiJsonModel } from './gemini.ts';
 
 const apiKey = process.env.GEMINI_API_KEY;
@@ -12,4 +12,5 @@ migrate(db);
 let usage: unknown;
 const model = new GeminiJsonModel(apiKey, process.env.GEMINI_MODEL, fetch, value => { usage = value; });
 const outcome = await rankEligibleStories(db, model);
-console.log(JSON.stringify({ usage, ...outcome }, null, 2));
+const outline = outcome.result ? assembleEpisodeOutline(db, outcome.result) : null;
+console.log(JSON.stringify({ usage, ...outcome, outline }, null, 2));
