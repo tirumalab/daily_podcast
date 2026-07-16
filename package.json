@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npm run dev --workspace @daily-dispatch/web",
     "dev:api": "npm run dev --workspace @daily-dispatch/api",
+    "seed": "npm run seed --workspace @daily-dispatch/worker",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

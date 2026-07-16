@@ -2,21 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, BookOpen, ChevronLeft, ChevronRight, Clock3, Headphones, Pause, Play, Radio, X } from 'lucide-react';
 import type { Chapter, Episode } from '@daily-dispatch/contracts';
 
-const episode: Episode = {
-  id: 'morning-001',
-  type: 'morning',
-  editionNumber: 1,
-  publishedAt: '2026-07-16T14:30:00Z',
-  title: 'The new AI race is not about the smartest model',
-  editorNote: 'Today’s stories share one question: when intelligence becomes abundant, where does power move next?',
-  durationSeconds: 1080,
-  chapters: [
-    { id: 'c1', eyebrow: 'The lead · 08:12', title: 'The battle moves above the model layer', summary: 'Distribution, memory, and workflow ownership are becoming the real competitive terrain.', whyItMatters: 'The next durable AI advantage may look more like a product system than a benchmark lead.', startSeconds: 0, durationSeconds: 492, sources: [] },
-    { id: 'c2', eyebrow: 'Strategy · 05:04', title: 'Why consumer AI is becoming a habit contest', summary: 'Assistants are moving from occasional answers toward persistent, daily relationships.', whyItMatters: 'Habit formation could decide which products earn the right to orchestrate other services.', startSeconds: 492, durationSeconds: 304, sources: [] },
-    { id: 'c3', eyebrow: 'Signals · 04:44', title: 'Three shifts worth carrying into the day', summary: 'A compressed look at startups, India, and the infrastructure beneath this week’s announcements.', whyItMatters: 'Small signals become useful when they point in the same direction.', startSeconds: 796, durationSeconds: 284, sources: [] },
-  ],
-};
-
 function formatTime(seconds: number) {
   const value = Math.max(0, Math.floor(seconds));
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
@@ -29,13 +14,22 @@ export function App() {
   const [playerOpen, setPlayerOpen] = useState(false);
   const [selected, setSelected] = useState<Chapter | null>(null);
   const [downloaded, setDownloaded] = useState(false);
+  const [episode, setEpisode] = useState<Episode | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
-  const chapter = useMemo(() => [...episode.chapters].reverse().find(item => position >= item.startSeconds) ?? episode.chapters[0], [position]);
+  const chapter = useMemo(() => episode ? [...episode.chapters].reverse().find(item => position >= item.startSeconds) ?? episode.chapters[0] : null, [episode, position]);
 
   useEffect(() => {
-    const timer = playing ? window.setInterval(() => setPosition(current => current >= episode.durationSeconds ? 0 : current + 1), 1000) : undefined;
+    fetch('/api/v1/episodes/current')
+      .then(response => response.ok ? response.json() : Promise.reject(response))
+      .then((data: Episode) => setEpisode(data))
+      .catch(() => setLoadError(true));
+  }, []);
+
+  useEffect(() => {
+    const timer = playing && episode ? window.setInterval(() => setPosition(current => current >= episode.durationSeconds ? 0 : current + 1), 1000) : undefined;
     return () => { if (timer !== undefined) window.clearInterval(timer); };
-  }, [playing]);
+  }, [episode, playing]);
 
   function togglePlayback() {
     setPlaying(value => !value);
@@ -43,10 +37,14 @@ export function App() {
   }
 
   function skipChapter(direction: number) {
+    if (!episode || !chapter) return;
     const current = episode.chapters.findIndex(item => item.id === chapter.id);
     const next = episode.chapters[Math.min(episode.chapters.length - 1, Math.max(0, current + direction))];
     setPosition(next.startSeconds);
   }
+
+  if (loadError) return <main className="system-state"><Radio size={24} /><h1>No edition published.</h1><p>Nothing cleared the relevance and sourcing bar, or the local API is unavailable.</p></main>;
+  if (!episode || !chapter) return <main className="system-state"><Radio size={24} /><p>Preparing today’s edition…</p></main>;
 
   return (
     <main>
@@ -109,7 +107,10 @@ export function App() {
             <h3>What happened</h3><p>{selected.summary}</p>
             <h3>Our read</h3><p>{selected.whyItMatters}</p>
             <h3>What remains uncertain</h3><p>The direction is visible; which product captures the habit is not.</p>
-            <div className="source-note">Source links will appear here when the evidence pipeline is connected.</div>
+            <h3>Sources</h3>
+            <div className="source-note">
+              {selected.sources.map(source => <a key={source.id} href={source.url} target="_blank" rel="noreferrer">{source.publisher} · {source.title}</a>)}
+            </div>
           </article>
         </div>
       )}
