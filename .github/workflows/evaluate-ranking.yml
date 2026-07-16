@@ -2,6 +2,8 @@ name: Evaluate story ranking
 
 on:
   workflow_dispatch:
+  push:
+    branches: [agent/initial-vertical-slice]
 
 permissions:
   contents: read
