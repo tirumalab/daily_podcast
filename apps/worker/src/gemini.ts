@@ -33,21 +33,25 @@ export class GeminiJsonModel implements JsonModel {
   ) {}
 
   async generate(prompt: string) {
-    const response = await this.fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`, {
-      method: 'POST', signal: AbortSignal.timeout(20_000),
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseJsonSchema },
-      }),
-    });
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+    const requestBody = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema } });
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      response = await this.fetcher(url, { method: 'POST', signal: AbortSignal.timeout(20_000),
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }, body: requestBody });
+      if (![429, 503].includes(response.status) || attempt === 1) break;
+      const retryAfter = Number(response.headers.get('retry-after') ?? 1);
+      await new Promise(resolve => setTimeout(resolve, Math.min(retryAfter, 2) * 1000));
+    }
+    if (!response) throw new Error('Gemini request was not attempted');
     if (!response.ok) {
       const detail = (await response.text()).replace(/\s+/g, ' ').slice(0, 500);
       throw new Error(`Gemini request failed with ${response.status}: ${detail}`);
     }
-    const body = await response.json() as GeminiResponse;
-    this.onUsage(body.usageMetadata);
-    const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
+    const responseBody = await response.json() as GeminiResponse;
+    this.onUsage(responseBody.usageMetadata);
+    const text = responseBody.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) throw new Error('Gemini returned no structured output');
     return JSON.parse(text) as unknown;
   }
