@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "seed": "node --import tsx src/seed.ts",
+    "ingest": "node --import tsx src/ingest.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts"
   },
-  "dependencies": { "@daily-dispatch/db": "*" },
+  "dependencies": { "@daily-dispatch/db": "*", "fast-xml-parser": "latest" },
   "devDependencies": { "@types/node": "latest", "tsx": "latest", "typescript": "latest" }
 }

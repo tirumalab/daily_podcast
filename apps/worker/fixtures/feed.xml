@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Technology Desk</title>
+  <item><guid>story-1</guid><title>AI products move toward persistent memory</title><link>https://news.example/story-1?utm_source=rss</link><description>Two companies introduced independently evaluated memory features.</description><pubDate>Thu, 16 Jul 2026 05:00:00 GMT</pubDate></item>
+  <item><guid>story-2</guid><title>Minor settings refresh arrives</title><link>https://news.example/story-2</link><description>A settings panel changed color.</description><pubDate>Thu, 16 Jul 2026 05:30:00 GMT</pubDate></item>
+</channel></rss>
