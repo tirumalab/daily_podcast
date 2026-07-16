@@ -8,7 +8,7 @@ test('Gemini adapter requests strict JSON without leaking the key in the URL', a
     request = { url: String(url), init };
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"connectiveIdea":"A shift","decisions":[]}' }] } }] }), { status: 200 });
   };
-  const result = await new GeminiJsonModel('secret-key', 'gemini-2.5-flash-lite', fetcher).generate('Rank these stories');
+  const result = await new GeminiJsonModel('secret-key', 'gemini-3-flash-preview', fetcher).generate('Rank these stories');
   assert.deepEqual(result, { connectiveIdea: 'A shift', decisions: [] });
   assert.doesNotMatch(request!.url, /secret-key/);
   assert.equal(new Headers(request!.init?.headers).get('x-goog-api-key'), 'secret-key');

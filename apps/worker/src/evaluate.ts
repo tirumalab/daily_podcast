@@ -25,4 +25,4 @@ const candidates: SelectionCandidate[] = [
 let usage: unknown;
 const model = new GeminiJsonModel(apiKey, process.env.GEMINI_MODEL, fetch, value => { usage = value; });
 const result = await selectStories(model, candidates);
-console.log(JSON.stringify({ model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash-lite', usage, result }, null, 2));
+console.log(JSON.stringify({ model: process.env.GEMINI_MODEL ?? 'gemini-3-flash-preview', usage, result }, null, 2));

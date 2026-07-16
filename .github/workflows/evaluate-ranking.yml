@@ -24,7 +24,7 @@ jobs:
       - name: Run one live ranking evaluation
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-2.5-flash-lite
+          GEMINI_MODEL: gemini-3-flash-preview
         run: |
           set -o pipefail
           npm run evaluate --workspace @daily-dispatch/worker | tee evaluation.json

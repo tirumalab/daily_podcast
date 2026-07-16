@@ -27,7 +27,7 @@ interface GeminiResponse {
 export class GeminiJsonModel implements JsonModel {
   constructor(
     private readonly apiKey: string,
-    private readonly model = 'gemini-2.5-flash-lite',
+    private readonly model = 'gemini-3-flash-preview',
     private readonly fetcher: typeof fetch = fetch,
     private readonly onUsage: (usage: GeminiResponse['usageMetadata']) => void = () => {},
   ) {}
