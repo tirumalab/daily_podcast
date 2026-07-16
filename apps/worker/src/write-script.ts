@@ -13,6 +13,6 @@ const episode = db.prepare("SELECT id FROM episodes WHERE status = 'draft' ORDER
 if (!episode) throw new Error('No draft episode is ready for scripting');
 const research = await researchSelectedStories(db);
 let usage: unknown;
-const model = new GeminiJsonModel(apiKey, process.env.GEMINI_MODEL, fetch, value => { usage = value; }, scriptJsonSchema);
+const model = new GeminiJsonModel(apiKey, process.env.GEMINI_MODEL, fetch, value => { usage = value; }, scriptJsonSchema, 60_000);
 const script = await generateScript(db, episode.id, model);
 console.log(JSON.stringify({ research, usage, script }, null, 2));

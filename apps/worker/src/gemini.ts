@@ -31,6 +31,7 @@ export class GeminiJsonModel implements JsonModel {
     private readonly fetcher: typeof fetch = fetch,
     private readonly onUsage: (usage: GeminiResponse['usageMetadata']) => void = () => {},
     private readonly responseSchema: object = selectionJsonSchema,
+    private readonly timeoutMs = 20_000,
   ) {}
 
   async generate(prompt: string) {
@@ -40,7 +41,7 @@ export class GeminiJsonModel implements JsonModel {
     let response: Response | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        response = await this.fetcher(url, { method: 'POST', signal: AbortSignal.timeout(20_000),
+        response = await this.fetcher(url, { method: 'POST', signal: AbortSignal.timeout(this.timeoutMs),
           headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }, body: requestBody });
       } catch (error) {
         if (attempt === 1) throw error;
