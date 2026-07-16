@@ -48,3 +48,15 @@ test('model decisions become a persisted draft outline with an audit rationale',
   assert.equal(episode.status, 'draft');
   assert.equal(episode.duration_seconds, 900);
 });
+
+test('low-importance signals cannot pad an episode', async () => {
+  const db = openDatabase(); migrate(db);
+  persistFeedItems(db, primary, [item('small', '2026-07-16T05:00:00.000Z')]);
+  const candidateId = eligibleCandidates(db, new Date('2026-07-16T06:00:00.000Z'))[0].id;
+  const model: JsonModel = { generate: async () => ({ connectiveIdea: 'A weak signal.', decisions: [{
+    id: candidateId, decision: 'signal', importance: 2, relevance: 3, materiallyNew: true, rationale: 'Interesting but not consequential.',
+  }] }) };
+  const outcome = await rankEligibleStories(db, model, new Date('2026-07-16T06:00:00.000Z'));
+  assert.equal(outcome.selected, 0);
+  assert.equal(assembleEpisodeOutline(db, outcome.result!).status, 'skipped');
+});

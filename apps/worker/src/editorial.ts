@@ -15,6 +15,7 @@ const similarity = (a: string, b: string) => {
   return overlap < 2 ? 0 : overlap / new Set([...left, ...right]).size;
 };
 const hash = (values: string[]) => createHash('sha256').update([...values].sort().join('\n')).digest('hex').slice(0, 20);
+const qualifies = (decision: SelectionResult['decisions'][number]) => decision.decision !== 'exclude' && decision.importance >= 3 && decision.relevance >= 3;
 const topic = (text: string) => {
   const value = text.toLowerCase();
   if (/\b(ai|artificial intelligence|gemini|model|agent)\b/.test(value)) return 'ai-products';
@@ -54,7 +55,7 @@ export async function rankEligibleStories(db: DispatchDatabase, model: JsonModel
   if (!clusters.length) return { candidates: 0, selected: 0, result: null };
   const result = await selectStories(model, clusters.map(cluster => cluster.candidate));
   persistDecisions(db, clusters, result, now.toISOString());
-  return { candidates: clusters.length, selected: result.decisions.filter(item => item.decision !== 'exclude').length, result };
+  return { candidates: clusters.length, selected: result.decisions.filter(qualifies).length, result };
 }
 
 function persistDecisions(db: DispatchDatabase, clusters: CandidateCluster[], result: SelectionResult, scoredAt: string) {
@@ -67,7 +68,7 @@ function persistDecisions(db: DispatchDatabase, clusters: CandidateCluster[], re
       db.prepare(`INSERT OR REPLACE INTO story_clusters
         (id, canonical_title, summary, topic, geography, status, first_seen_at, last_seen_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(candidate.id, candidate.title, candidate.summary, candidate.topic,
-          candidate.geography, decision.decision === 'exclude' ? 'rejected' : 'selected', times[0], times.at(-1)!);
+          candidate.geography, qualifies(decision) ? 'selected' : 'rejected', times[0], times.at(-1)!);
       for (const item of items) db.prepare('INSERT OR IGNORE INTO cluster_items (cluster_id, source_item_id) VALUES (?, ?)').run(candidate.id, item.id);
       const total = decision.importance * .55 + decision.relevance * .45;
       db.prepare(`INSERT OR REPLACE INTO story_scores
@@ -81,11 +82,12 @@ function persistDecisions(db: DispatchDatabase, clusters: CandidateCluster[], re
 }
 
 export function assembleEpisodeOutline(db: DispatchDatabase, result: SelectionResult, now = new Date(), type = 'morning') {
-  const decisions = result.decisions.filter(item => item.decision !== 'exclude');
+  const decisions = result.decisions.filter(qualifies);
   if (!decisions.length) return { status: 'skipped', reason: 'no_stories_cleared_editorial_bar' };
   const localDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const episodeId = `${type}-${localDate}`;
   const duration = decisions.length === 1 ? 900 : 1080;
+  const stories: Array<{ title: string; decision: string; seconds: number }> = [];
   db.exec('BEGIN');
   try {
     db.prepare(`INSERT INTO episodes (id, episode_type, local_date, status, title, editor_note, duration_seconds)
@@ -102,9 +104,10 @@ export function assembleEpisodeOutline(db: DispatchDatabase, result: SelectionRe
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(`${episodeId}-${index + 1}`, episodeId, decision.id, index,
           decision.decision === 'lead' ? 'The lead' : decision.decision === 'signal' ? 'Signal' : 'The turn', cluster.canonical_title,
           cluster.summary, decision.rationale, start, seconds);
+      stories.push({ title: cluster.canonical_title, decision: decision.decision, seconds });
       start += seconds;
     });
     db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); throw error; }
-  return { status: 'draft', episodeId, durationSeconds: duration, segments: decisions.length };
+  return { status: 'draft', episodeId, durationSeconds: duration, segments: decisions.length, stories };
 }
