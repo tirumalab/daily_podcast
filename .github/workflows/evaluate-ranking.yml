@@ -27,7 +27,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: gemini-2.5-flash-preview-tts
           GEMINI_TTS_VOICE: Charon
-          SCRIPT_PATH: docs/first-script-review.md
+          SCRIPT_PATH: ${{ github.workspace }}/docs/first-script-review.md
           AUDIO_OUTPUT: /tmp/episode.wav
         run: |
           npm run render-audio --workspace @daily-dispatch/worker
