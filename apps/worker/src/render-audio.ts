@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { migrate, openDatabase } from '@daily-dispatch/db';
@@ -6,11 +6,17 @@ import { chunkScript, GeminiSpeech, pcmToWav } from './tts.ts';
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) throw new Error('GEMINI_API_KEY is required');
-const db = openDatabase(process.env.DATABASE_PATH ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../../data/dispatch.db'));
-migrate(db);
-const episode = db.prepare(`SELECT e.id, group_concat(es.script_text, '\n\n') AS script FROM episodes e
-  JOIN episode_segments es ON es.episode_id = e.id WHERE e.status = 'draft' AND e.script_verification_status = 'provenance_verified'
-  GROUP BY e.id ORDER BY e.local_date DESC LIMIT 1`).get() as { id: string; script: string } | undefined;
+let episode: { id: string; script: string } | undefined;
+if (process.env.SCRIPT_PATH) {
+  const sections = readFileSync(process.env.SCRIPT_PATH, 'utf8').trim().split(/\n\n/);
+  episode = { id: 'editorial-preview', script: sections.slice(2).join('\n\n') };
+} else {
+  const db = openDatabase(process.env.DATABASE_PATH ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../../data/dispatch.db'));
+  migrate(db);
+  episode = db.prepare(`SELECT e.id, group_concat(es.script_text, '\n\n') AS script FROM episodes e
+    JOIN episode_segments es ON es.episode_id = e.id WHERE e.status = 'draft' AND e.script_verification_status = 'provenance_verified'
+    GROUP BY e.id ORDER BY e.local_date DESC LIMIT 1`).get() as { id: string; script: string } | undefined;
+}
 if (!episode?.script) throw new Error('No provenance-verified script is ready for audio');
 const speech = new GeminiSpeech(apiKey, process.env.GEMINI_TTS_MODEL, process.env.GEMINI_TTS_VOICE);
 const chunks = chunkScript(episode.script);

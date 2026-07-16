@@ -1,4 +1,4 @@
-name: Evaluate story ranking
+name: Build audio preview
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  evaluate:
+  preview:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,43 +22,20 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Ingest current approved feeds
-        env:
-          DATABASE_PATH: /tmp/dispatch.db
-        run: npm run ingest --workspace @daily-dispatch/worker
-      - name: Build one live episode outline
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-3-flash-preview
-          DATABASE_PATH: /tmp/dispatch.db
-        run: |
-          set -o pipefail
-          npm run rank --workspace @daily-dispatch/worker | tee evaluation.json
-      - name: Research and write the draft script
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-3-flash-preview
-          DATABASE_PATH: /tmp/dispatch.db
-        run: |
-          set -o pipefail
-          npm run write-script --workspace @daily-dispatch/worker | tee script-evaluation.json
-      - name: Render downloadable audio
+      - name: Render approved script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: gemini-2.5-flash-preview-tts
           GEMINI_TTS_VOICE: Charon
-          DATABASE_PATH: /tmp/dispatch.db
+          SCRIPT_PATH: docs/first-script-review.md
           AUDIO_OUTPUT: /tmp/episode.wav
         run: |
           npm run render-audio --workspace @daily-dispatch/worker
           ffmpeg -y -i /tmp/episode.wav -codec:a libmp3lame -b:a 96k /tmp/episode.mp3
       - uses: actions/upload-artifact@v4
         with:
-          name: ranking-evaluation
+          name: audio-preview
           path: |
-            evaluation.json
-            script-evaluation.json
-            /tmp/dispatch.db
             /tmp/episode.wav
             /tmp/episode.mp3
           retention-days: 7
