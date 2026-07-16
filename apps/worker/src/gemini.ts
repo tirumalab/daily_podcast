@@ -38,8 +38,13 @@ export class GeminiJsonModel implements JsonModel {
       generationConfig: { responseMimeType: 'application/json', responseJsonSchema } });
     let response: Response | null = null;
     for (let attempt = 0; attempt < 2; attempt++) {
-      response = await this.fetcher(url, { method: 'POST', signal: AbortSignal.timeout(20_000),
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }, body: requestBody });
+      try {
+        response = await this.fetcher(url, { method: 'POST', signal: AbortSignal.timeout(20_000),
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey }, body: requestBody });
+      } catch (error) {
+        if (attempt === 1) throw error;
+        continue;
+      }
       if (![429, 503].includes(response.status) || attempt === 1) break;
       const retryAfter = Number(response.headers.get('retry-after') ?? 1);
       await new Promise(resolve => setTimeout(resolve, Math.min(retryAfter, 2) * 1000));

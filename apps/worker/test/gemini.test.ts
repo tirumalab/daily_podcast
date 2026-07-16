@@ -31,3 +31,13 @@ test('Gemini adapter retries one transient provider failure', async () => {
   assert.equal(calls, 2);
   assert.deepEqual(result, { connectiveIdea: 'Recovered', decisions: [] });
 });
+
+test('Gemini adapter retries one network timeout', async () => {
+  let calls = 0;
+  const fetcher: typeof fetch = async () => {
+    if (++calls === 1) throw new DOMException('timed out', 'TimeoutError');
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"connectiveIdea":"Recovered","decisions":[]}' }] } }] }));
+  };
+  await new GeminiJsonModel('key', undefined, fetcher).generate('prompt');
+  assert.equal(calls, 2);
+});
