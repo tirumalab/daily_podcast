@@ -21,7 +21,10 @@ if (!episode?.script) throw new Error('No provenance-verified script is ready fo
 const speech = new GeminiSpeech(apiKey, process.env.GEMINI_TTS_MODEL, process.env.GEMINI_TTS_VOICE);
 const chunks = chunkScript(episode.script);
 const clips = [];
-for (const chunk of chunks) clips.push(await speech.synthesize(chunk));
+for (const [index, chunk] of chunks.entries()) {
+  console.log(`Rendering audio chunk ${index + 1} of ${chunks.length}`);
+  clips.push(await speech.synthesize(chunk));
+}
 const silence = Buffer.alloc(12_000);
 const pcm = Buffer.concat(clips.flatMap((clip, index) => index === clips.length - 1 ? [clip.pcm] : [clip.pcm, silence]));
 const output = process.env.AUDIO_OUTPUT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../../media/episode.wav');

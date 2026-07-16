@@ -35,7 +35,7 @@ export function pcmToWav(pcm: Buffer, sampleRate = 24_000) {
   return Buffer.concat([header, pcm]);
 }
 
-export function chunkScript(script: string, maxCharacters = 1800) {
+export function chunkScript(script: string, maxCharacters = 600) {
   const chunks: string[] = [];
   for (const paragraph of script.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean)) {
     if (chunks.length && chunks.at(-1)!.length + paragraph.length + 2 <= maxCharacters) chunks[chunks.length - 1] += `\n\n${paragraph}`;
